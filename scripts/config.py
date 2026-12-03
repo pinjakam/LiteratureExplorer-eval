@@ -16,15 +16,20 @@ REPORT_DIR = PROJECT_ROOT / "report"
 
 TESTSET_PATH = DATA_DIR / "testset.json"
 RESPONSES_PATH = DATA_DIR / "responses.jsonl"
+TESTSET_WITH_GOLD_PATH = DATA_DIR / "testset_with_gold.json"
 RAGAS_RESULTS_PATH = RESULTS_DIR / "ragas_results.csv"
+RAGAS_SUMMARY_PATH = RESULTS_DIR / "ragas_summary.json"
+RAGAS_REPORT_PATH = RESULTS_DIR / "ragas_report.md"
 SYSTEM_TEST_RESULTS_PATH = RESULTS_DIR / "system_test_results.json"
 RESPONSE_ANALYSIS_PATH = RESULTS_DIR / "response_analysis.md"
+GOLD_GENERATION_REPORT_PATH = RESULTS_DIR / "gold_generation_report.md"
 
 _ENV_FIELDS: dict[str, str] = {
     "endpoint_api_key": "ENDPOINT_API_KEY",
     "endpoint_base_url": "ENDPOINT_BASE_URL",
     "lehmus_api_key": "LEHMUS_API_KEY",
     "lehmus_base_url": "LEHMUS_BASE_URL",
+    "lehmus_model": "LEHMUS_MODEL",
 }
 
 
@@ -36,6 +41,7 @@ class Settings:
     endpoint_base_url: str
     lehmus_api_key: str
     lehmus_base_url: str
+    lehmus_model: str
 
     def missing(self, *field_names: str) -> list[str]:
         """Return environment variable names that are unset for the given fields."""

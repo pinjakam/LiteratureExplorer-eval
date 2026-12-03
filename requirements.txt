@@ -1,5 +1,6 @@
 ragas
 openai
+langchain-openai
 pandas
 python-dotenv
 requests

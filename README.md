@@ -2,7 +2,7 @@
 
 Reproducible evaluation of LiteratureExplorer, a retrieval-augmented generation endpoint, for a master's-level AI Engineering assignment.
 
-The repository currently includes a typed test set, cached raw endpoint responses, and an offline quality check of those responses. RAGAS scoring and system tests are still stubs.
+The repository currently includes a typed test set, cached raw endpoint responses, offline response analysis, gold-label drafting, and RAGAS scoring. System tests are still a stub.
 
 ## Status
 
@@ -11,7 +11,8 @@ The repository currently includes a typed test set, cached raw endpoint response
 | Test set (`data/testset.json`) | Present (25 questions across factual, conceptual, comparison, multi-hop, and out-of-domain) |
 | Response collection (`scripts/collect_responses.py`) | Implemented |
 | Response analysis (`scripts/analyze_responses.py`) | Implemented |
-| RAGAS evaluation (`scripts/evaluate_ragas.py`) | Not implemented |
+| Gold labels (`scripts/build_gold_dataset.py`) | Implemented (Lehmus drafts; review before RAGAS) |
+| RAGAS evaluation (`scripts/evaluate_ragas.py`) | Implemented |
 | System tests (`scripts/system_tests.py`) | Not implemented |
 | Final write-up (`report/`) | Not written |
 
@@ -49,8 +50,9 @@ Run commands from the repository root so `python -m` can import the `scripts` pa
 | --- | --- | --- |
 | `ENDPOINT_API_KEY` | collection (later: system tests) | API key for LiteratureExplorer |
 | `ENDPOINT_BASE_URL` | collection (later: system tests) | LiteratureExplorer origin, without a trailing slash |
-| `LEHMUS_API_KEY` | later: RAGAS | API key for the judge / embedding model service |
-| `LEHMUS_BASE_URL` | later: RAGAS | Base URL for that model service |
+| `LEHMUS_API_KEY` | gold drafts, later RAGAS | API key for the judge / embedding model service |
+| `LEHMUS_BASE_URL` | gold drafts, later RAGAS | Base URL for that model service |
+| `LEHMUS_MODEL` | gold drafts, later RAGAS | Public model id on Lehmus. If empty, the script uses the first id from `GET /models` |
 
 If `ENDPOINT_BASE_URL` already ends with `/v1`, collection does not duplicate that prefix.
 
@@ -109,15 +111,27 @@ Defaults: `MIN_CONTEXTS=1`, `MIN_ANSWER_LENGTH=50`. Override with `--min-context
 
 Inspect that report and tighten the test set (gold labels, unanswerable items, out-of-domain behaviour) before scoring.
 
-### 4. RAGAS evaluation (not implemented)
+### 4. Draft gold answers
+
+```bash
+python -m scripts.build_gold_dataset
+```
+
+Does **not** call LiteratureExplorer. In-domain items get a concise `reference_answer` from the Lehmus judge, using only cached chunks. Out-of-domain items get a fixed refusal gold and `generated_gold: false`. Writes `data/testset_with_gold.json` and `results/gold_generation_report.md`. Does not overwrite `data/testset.json`. Existing gold rows are reused unless you pass `--force`.
+
+These labels are drafts. Review them before RAGAS, especially rows flagged as unrelated context or missing source.
+
+### 5. RAGAS evaluation
 
 ```bash
 python -m scripts.evaluate_ragas
 ```
 
-Will later read `data/responses.jsonl` and write `results/ragas_results.csv`. Requires `LEHMUS_API_KEY` and `LEHMUS_BASE_URL`.
+Joins `data/testset_with_gold.json` with `data/responses.jsonl`. Scores Faithfulness, Answer Relevancy, Context Precision, and Context Recall through Lehmus (`LEHMUS_MODEL` plus embedding id `sxnzyzvwqxurdogkfxoe`). `RunConfig(max_workers=4)` with retries. Does not call LiteratureExplorer.
 
-### 5. System tests (not implemented)
+Writes `results/ragas_results.csv`, `results/ragas_summary.json`, and `results/ragas_report.md` (overall, in-domain vs out-of-domain, and by `question_type`). Incomplete rows are skipped and listed in the report.
+
+### 6. System tests (not implemented)
 
 ```bash
 python -m scripts.system_tests
@@ -125,7 +139,7 @@ python -m scripts.system_tests
 
 Will later write `results/system_test_results.json`.
 
-### 6. Report
+### 7. Report
 
 Write the short assignment report under `report/`.
 
@@ -134,6 +148,7 @@ Write the short assignment report under `report/`.
 - `data/responses.jsonl` is part of the evaluation deliverable. Keep it in version control once collected.
 - `results/*.csv` and `results/*.json` are gitignored generated files.
 - `results/response_analysis.md` is produced by the analysis script.
+- `data/testset_with_gold.json` and `results/gold_generation_report.md` are produced by gold drafting. Review before RAGAS.
 
 ## Layout
 
@@ -145,16 +160,21 @@ literatureexplorer-eval/
 ├── .env.example
 ├── data/
 │   ├── testset.json
-│   └── responses.jsonl
+│   ├── responses.jsonl
+│   └── testset_with_gold.json
 ├── scripts/
 │   ├── config.py
 │   ├── collect_responses.py
 │   ├── analyze_responses.py
+│   ├── build_gold_dataset.py
 │   ├── evaluate_ragas.py
 │   └── system_tests.py
 ├── results/
 │   ├── response_analysis.md
+│   ├── gold_generation_report.md
 │   ├── ragas_results.csv
+│   ├── ragas_summary.json
+│   ├── ragas_report.md
 │   └── system_test_results.json
 └── report/
 ```

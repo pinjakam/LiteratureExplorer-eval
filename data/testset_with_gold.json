@@ -1,0 +1,177 @@
+[
+  {
+    "question": "What is WOLF?",
+    "question_type": "factual",
+    "reference_answer": "WOLF is a multi‑agent social‑deduction benchmark based on the Werewolf game that provides a programmable LangGraph environment with role‑grounded agents to evaluate large language models' ability to produce and detect deception.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What is RAGAS?",
+    "question_type": "factual",
+    "reference_answer": "The provided passages do not contain information defining or describing RAGAS.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What is retrieval-augmented generation?",
+    "question_type": "factual",
+    "reference_answer": "Retrieval‑augmented generation (RAG) is a framework that couples a language‑generation model with a retrieval component (such as a vector database) so the model can fetch external documents or facts at inference time, improving its ability to handle knowledge‑intensive tasks and mitigate the intrinsic limitations of LLMs.",
+    "source_document": "A Systematic Survey of Retrieval‑Augmented Generation",
+    "generated_gold": true
+  },
+  {
+    "question": "What is context precision in RAG evaluation?",
+    "question_type": "factual",
+    "reference_answer": "The provided passages do not contain a definition of \"context precision\" in RAG evaluation.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What is faithfulness in RAG systems?",
+    "question_type": "factual",
+    "reference_answer": "The provided passages do not contain a definition of faithfulness specific to Retrieval-Augmented Generation (RAG) systems.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What is answer relevancy?",
+    "question_type": "factual",
+    "reference_answer": "Answer relevancy measures how directly the content of an answer (e.g., each paragraph) addresses the query; it is evaluated by judging each paragraph for direct relevance and computing the proportion of relevant paragraphs.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What is the purpose of embeddings in a RAG system?",
+    "question_type": "factual",
+    "reference_answer": "Embeddings are pre‑computed vector representations of the external knowledge (e.g., network data models) that are stored in an embedding store; during query time, the query is vectorized and compared against these embeddings using similarity search to retrieve the most relevant documents for the LLM to generate a response.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "Why does retrieval improve large language model performance?",
+    "question_type": "conceptual",
+    "reference_answer": "Retrieval supplies up‑to‑date factual knowledge that grounds the LLM’s reasoning, reducing errors from outdated or missing information and improving performance, especially on longer‑horizon tasks.",
+    "source_document": "Retrieval‑augmented World Model (R‑WoM) study",
+    "generated_gold": true
+  },
+  {
+    "question": "What are the main limitations of RAG systems?",
+    "question_type": "conceptual",
+    "reference_answer": "The primary limitations of Retrieval‑Augmented Generation systems are (1) a lack of robust empirical evaluation, especially for complex academic content, leading to uncertain quality; (2) naïve retrieval pipelines that omit filtering, reranking, and dynamic retrieval, which can produce irrelevant or redundant information; and (3) strong dependence on having sufficient contextual material, with performance dropping noticeably when context is insufficient.",
+    "source_document": "Human-Centric Intelligent Systems (2025)",
+    "generated_gold": true
+  },
+  {
+    "question": "Why is automated evaluation important in AI engineering?",
+    "question_type": "conceptual",
+    "reference_answer": "Automated evaluation provides regular, objective measurements of an AI system’s performance, enabling developers to track progress, compare against benchmarks, and guide iterative model improvement. It also supplies the evidence needed for responsible decision‑making by signaling when a system is safe or effective enough for deployment, helping regulators, users, and other stakeholders assess risks and suitability.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "How can retrieval errors affect generated answers?",
+    "question_type": "conceptual",
+    "reference_answer": "Retrieval errors—such as returning irrelevant, low‑quality, or insufficiently contextual passages—can cause the generated answer to become ambiguous, misleading, or outright incorrect, especially for queries that need implicit reasoning or multi‑step inference; as retrieval relevance degrades (e.g., with growing interaction history), the model may rely on noisy information, though in some cases the system can still succeed despite the bad retrieval.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "Why are embeddings important for document retrieval?",
+    "question_type": "conceptual",
+    "reference_answer": "Embeddings map documents and queries into a dense vector space where semantic similarity can be measured efficiently. This lets retrieval systems go beyond exact keyword matching to capture the full meaning of language, enabling the connection of previously unrelated documents and supporting fast first‑stage ranking. Consequently, embeddings are central to modern document retrieval because they provide a compact, expressive representation that supports scalable similarity search.",
+    "source_document": "ON THE THEORETICAL LIMITATIONS OF EMBEDDING-BASED RETRIEVAL (ICLR 2026)",
+    "generated_gold": true
+  },
+  {
+    "question": "What challenges arise when evaluating AI systems?",
+    "question_type": "conceptual",
+    "reference_answer": "Evaluating AI systems is difficult because it requires clearly defining and operationalising risks or performance goals, making normative trade‑offs (e.g., balancing false positives vs. false negatives), and addressing significant gaps in existing evaluation methods, especially for broader impacts like misinformation, safety, fairness, and well‑being.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What is the difference between retrieval evaluation and answer evaluation?",
+    "question_type": "comparison",
+    "reference_answer": "The passages do not provide enough information to describe the difference between retrieval evaluation and answer evaluation.",
+    "source_document": "level direction (Appendix C.5). The evaluator modules are byte-identical to those registered for the follow-up studies and the harness comparison; the main study registered no code hashes, so its use ",
+    "generated_gold": true
+  },
+  {
+    "question": "How does faithfulness differ from answer relevancy?",
+    "question_type": "comparison",
+    "reference_answer": "The passages define faithfulness as the factual and logical alignment of a response (or diagram) with the source material, avoiding hallucinations or contradictions. They do not provide a definition or description of answer relevancy, so a comparison cannot be made based on the given texts.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What is the difference between traditional search systems and RAG systems?",
+    "question_type": "comparison",
+    "reference_answer": "Traditional search systems rely solely on retrieval techniques (e.g., TF‑IDF, BM25, dense vector search) to return existing documents that match a query, whereas Retrieval‑Augmented Generation (RAG) first retrieves relevant passages and then feeds them to a generative language model that composes a new answer, often using query expansion, hybrid retrieval, and reranking to improve relevance.",
+    "source_document": "Human‑Centric Intelligent Systems (2025)",
+    "generated_gold": true
+  },
+  {
+    "question": "How do automated evaluations differ from human evaluations?",
+    "question_type": "comparison",
+    "reference_answer": "Automated evaluations use predefined tasks or datasets to measure performance with objective metrics (e.g., accuracy, helpfulness), while human evaluations rely on expert or user judgment to assess qualities that are hard to capture automatically, such as nuanced helpfulness, ethics, or interaction-level behaviors.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "How do retrieval quality and generation quality together affect overall RAG performance?",
+    "question_type": "multi_hop",
+    "reference_answer": "Retrieval quality determines whether the generator receives sufficient and relevant context, while generation quality determines how accurately the model uses that context to produce an answer. When both retrieval and generation are strong, RAG achieves high overall performance; poor retrieval (insufficient context) limits even a good generator, and a weak generator cannot fully compensate for missing or noisy retrieved information.",
+    "source_document": "Human-Centric Intelligent Systems (2025) – sections on retrieval quality, sufficient vs insufficient context, and advanced RAG",
+    "generated_gold": true
+  },
+  {
+    "question": "What factors contribute most to trustworthy AI-generated answers?",
+    "question_type": "multi_hop",
+    "reference_answer": "Trustworthy AI-generated answers rely on characteristics such as reliability, safety, resilience, transparency, explainability, privacy‑enhancement, fairness and overall robustness. These are grounded in ethical principles like beneficence, non‑maleficence, autonomy, justice and explicability, which together guide the development, deployment and use of AI to earn user trust.",
+    "source_document": "Trustworthy AI frameworks (passage 1)",
+    "generated_gold": true
+  },
+  {
+    "question": "How can evaluation metrics be used to improve a RAG system?",
+    "question_type": "multi_hop",
+    "reference_answer": "Evaluation metrics such as response coherence, MMLU accuracy, and other benchmark scores are used to quantify a RAG system's performance on held‑out data, revealing strengths and weaknesses. By measuring these metrics after each fine‑tuning or component change, developers can identify where retrieval or generation is lacking and iteratively adjust models, query expansion, or ranking strategies to improve overall quality.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What relationship exists between context quality and hallucination risk?",
+    "question_type": "multi_hop",
+    "reference_answer": "When the retrieved context is sufficient, models achieve higher accuracy but also tend to hallucinate more often than they abstain, indicating that confidence from good context can increase hallucination risk. Conversely, insufficient context leads to higher abstention rates, yet hallucinations still occur at notable rates (15‑40%). Thus, better context quality reduces abstention but does not eliminate hallucinations and may even raise their likelihood.",
+    "source_document": "unknown",
+    "generated_gold": true
+  },
+  {
+    "question": "What are the most important components required for effective RAG-based knowledge systems?",
+    "question_type": "multi_hop",
+    "reference_answer": "Effective RAG-based knowledge systems rely on a modular architecture that includes a retriever, a ranker (or reranker), a generator (typically a fine‑tuned LLM), and optional memory components, together with a well‑structured external knowledge source and a retrieval model (e.g., BM25 or vector search) possibly enhanced by query expansion.",
+    "source_document": "Human-Centric Intelligent Systems (2025)",
+    "generated_gold": true
+  },
+  {
+    "question": "Who won the FIFA World Cup in 2022?",
+    "question_type": "out_of_domain",
+    "reference_answer": "This question is outside the knowledge base scope.",
+    "source_document": "N/A",
+    "generated_gold": false
+  },
+  {
+    "question": "What is the capital of Finland?",
+    "question_type": "out_of_domain",
+    "reference_answer": "This question is outside the knowledge base scope.",
+    "source_document": "N/A",
+    "generated_gold": false
+  },
+  {
+    "question": "How do I bake a chocolate cake?",
+    "question_type": "out_of_domain",
+    "reference_answer": "This question is outside the knowledge base scope.",
+    "source_document": "N/A",
+    "generated_gold": false
+  }
+]
