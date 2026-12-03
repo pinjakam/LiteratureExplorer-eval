@@ -1,0 +1,152 @@
+[
+    {
+      "question": "What is WOLF?",
+      "question_type": "factual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is RAGAS?",
+      "question_type": "factual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is retrieval-augmented generation?",
+      "question_type": "factual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is context precision in RAG evaluation?",
+      "question_type": "factual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is faithfulness in RAG systems?",
+      "question_type": "factual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is answer relevancy?",
+      "question_type": "factual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is the purpose of embeddings in a RAG system?",
+      "question_type": "factual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "Why does retrieval improve large language model performance?",
+      "question_type": "conceptual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What are the main limitations of RAG systems?",
+      "question_type": "conceptual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "Why is automated evaluation important in AI engineering?",
+      "question_type": "conceptual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "How can retrieval errors affect generated answers?",
+      "question_type": "conceptual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "Why are embeddings important for document retrieval?",
+      "question_type": "conceptual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What challenges arise when evaluating AI systems?",
+      "question_type": "conceptual",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is the difference between retrieval evaluation and answer evaluation?",
+      "question_type": "comparison",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "How does faithfulness differ from answer relevancy?",
+      "question_type": "comparison",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What is the difference between traditional search systems and RAG systems?",
+      "question_type": "comparison",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "How do automated evaluations differ from human evaluations?",
+      "question_type": "comparison",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "How do retrieval quality and generation quality together affect overall RAG performance?",
+      "question_type": "multi_hop",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What factors contribute most to trustworthy AI-generated answers?",
+      "question_type": "multi_hop",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "How can evaluation metrics be used to improve a RAG system?",
+      "question_type": "multi_hop",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What relationship exists between context quality and hallucination risk?",
+      "question_type": "multi_hop",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "What are the most important components required for effective RAG-based knowledge systems?",
+      "question_type": "multi_hop",
+      "reference_answer": "",
+      "source_document": ""
+    },
+    {
+      "question": "Who won the FIFA World Cup in 2022?",
+      "question_type": "out_of_domain",
+      "reference_answer": "Out of scope for the knowledge base.",
+      "source_document": "N/A"
+    },
+    {
+      "question": "What is the capital of Finland?",
+      "question_type": "out_of_domain",
+      "reference_answer": "Out of scope for the knowledge base.",
+      "source_document": "N/A"
+    },
+    {
+      "question": "How do I bake a chocolate cake?",
+      "question_type": "out_of_domain",
+      "reference_answer": "Out of scope for the knowledge base.",
+      "source_document": "N/A"
+    }
+  ]

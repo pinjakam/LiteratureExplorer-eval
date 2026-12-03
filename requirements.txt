@@ -1,0 +1,7 @@
+ragas
+openai
+pandas
+python-dotenv
+requests
+tqdm
+datasets
