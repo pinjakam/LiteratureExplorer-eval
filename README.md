@@ -1,8 +1,19 @@
 # LiteratureExplorer evaluation
 
-Reproducible evaluation scaffold for LiteratureExplorer, a retrieval-augmented generation system. This repository will hold the test set, raw endpoint responses, metric results, and a short report for a master's-level AI Engineering assignment.
+Reproducible evaluation of LiteratureExplorer, a retrieval-augmented generation endpoint, for a master's-level AI Engineering assignment.
 
-Evaluation logic is not implemented yet. The scripts load configuration and exit with a log line so the project layout and workflow are in place before any API calls or scoring.
+The repository currently includes a typed test set, cached raw endpoint responses, and an offline quality check of those responses. RAGAS scoring and system tests are still stubs.
+
+## Status
+
+| Piece | State |
+| --- | --- |
+| Test set (`data/testset.json`) | Present (25 questions across factual, conceptual, comparison, multi-hop, and out-of-domain) |
+| Response collection (`scripts/collect_responses.py`) | Implemented |
+| Response analysis (`scripts/analyze_responses.py`) | Implemented |
+| RAGAS evaluation (`scripts/evaluate_ragas.py`) | Not implemented |
+| System tests (`scripts/system_tests.py`) | Not implemented |
+| Final write-up (`report/`) | Not written |
 
 ## Setup
 
@@ -16,7 +27,7 @@ Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
@@ -24,61 +35,105 @@ macOS or Linux:
 
 ```bash
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
 Fill in `.env` locally. That file is gitignored. `.env.example` lists the variable names only.
 
+Run commands from the repository root so `python -m` can import the `scripts` package.
+
 ## Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `ENDPOINT_API_KEY` | API key for the LiteratureExplorer endpoint |
-| `ENDPOINT_BASE_URL` | Base URL for the LiteratureExplorer endpoint |
-| `LEHMUS_API_KEY` | API key for the model service used by later evaluation scripts |
-| `LEHMUS_BASE_URL` | Base URL for that model service |
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `ENDPOINT_API_KEY` | collection (later: system tests) | API key for LiteratureExplorer |
+| `ENDPOINT_BASE_URL` | collection (later: system tests) | LiteratureExplorer origin, without a trailing slash |
+| `LEHMUS_API_KEY` | later: RAGAS | API key for the judge / embedding model service |
+| `LEHMUS_BASE_URL` | later: RAGAS | Base URL for that model service |
 
-`scripts/config.py` reads these values. Scripts warn when a value they will need is still empty. They do not send requests.
+If `ENDPOINT_BASE_URL` already ends with `/v1`, collection does not duplicate that prefix.
 
 ## Workflow
 
-Run commands from the repository root so `python -m` can import the `scripts` package.
+### 1. Test set
 
-1. Write test items in `data/testset.json`. The file is an empty JSON array until the test set is designed.
-2. Collect raw endpoint responses into `data/responses.jsonl`, one JSON object per line:
+Questions live in `data/testset.json`:
 
-   ```bash
-   python -m scripts.collect_responses
-   ```
+```json
+{
+  "question": "...",
+  "question_type": "factual | conceptual | comparison | multi_hop | out_of_domain",
+  "reference_answer": "...",
+  "source_document": "..."
+}
+```
 
-   `ENDPOINT_BASE_URL` should be the LiteratureExplorer origin **without** a trailing slash. The script calls `POST /v1/context` then `POST /v1/chat/completions` for each uncached question. If the base URL already ends with `/v1`, that prefix is not duplicated.
+In-domain gold answers and source documents are still mostly empty. Fill those in before RAGAS metrics that need a reference.
 
-   Already stored questions are reused from `data/responses.jsonl` and are not sent to the endpoint again. At most two questions run in parallel (cap with `--max-workers`, maximum 3). HTTP 429 and 502 are retried with exponential backoff, at most five attempts per request.
+### 2. Collect responses
 
-3. Inspect the cached responses before scoring. This step does not call any API:
+```bash
+python -m scripts.collect_responses
+```
 
-   ```bash
-   python -m scripts.analyze_responses
-   ```
+Optional: `--max-workers 2` (allowed range 1–3).
 
-   The script writes `results/response_analysis.md`. Raise `--min-contexts` or `--min-answer-length` if you want stricter flags than the defaults (`MIN_CONTEXTS=1`, `MIN_ANSWER_LENGTH=50`).
+For each uncached question the script calls `POST /v1/context` then `POST /v1/chat/completions`. Rows already present in `data/responses.jsonl` are reused so the endpoint budget is not spent twice. HTTP 429 and 502 retry with exponential backoff (at most five attempts). At most three HTTP requests run at once.
 
-4. Score those responses with RAGAS and write `results/ragas_results.csv`:
+Each JSONL record has:
 
-   ```bash
-   python -m scripts.evaluate_ragas
-   ```
+```json
+{
+  "question": "...",
+  "question_type": "...",
+  "reference_answer": "...",
+  "source_document": "...",
+  "contexts": ["..."],
+  "answer": "...",
+  "timestamp": "...",
+  "latency_context": 0.0,
+  "latency_chat": 0.0
+}
+```
 
-5. Run system-level checks and write `results/system_test_results.json`:
+### 3. Analyse cached responses
 
-   ```bash
-   python -m scripts.system_tests
-   ```
+```bash
+python -m scripts.analyze_responses
+```
 
-6. Write the short report under `report/`.
+This step does not call any API. It writes `results/response_analysis.md` and prints counts for question types, empty/short answers, missing chunks, duplicates, and incomplete records.
 
-`results/*.csv` and `results/*.json` are gitignored because they are generated outputs. `results/.gitkeep` keeps the directory in version control. Keep raw responses in `data/responses.jsonl` when they are part of the submitted deliverable.
+Defaults: `MIN_CONTEXTS=1`, `MIN_ANSWER_LENGTH=50`. Override with `--min-contexts` and `--min-answer-length`.
+
+Inspect that report and tighten the test set (gold labels, unanswerable items, out-of-domain behaviour) before scoring.
+
+### 4. RAGAS evaluation (not implemented)
+
+```bash
+python -m scripts.evaluate_ragas
+```
+
+Will later read `data/responses.jsonl` and write `results/ragas_results.csv`. Requires `LEHMUS_API_KEY` and `LEHMUS_BASE_URL`.
+
+### 5. System tests (not implemented)
+
+```bash
+python -m scripts.system_tests
+```
+
+Will later write `results/system_test_results.json`.
+
+### 6. Report
+
+Write the short assignment report under `report/`.
+
+## Outputs
+
+- `data/responses.jsonl` is part of the evaluation deliverable. Keep it in version control once collected.
+- `results/*.csv` and `results/*.json` are gitignored generated files.
+- `results/response_analysis.md` is produced by the analysis script.
 
 ## Layout
 
