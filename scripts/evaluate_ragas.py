@@ -52,6 +52,8 @@ METRIC_COLUMNS = (
 )
 DEFAULT_EMBEDDING_MODEL = "sxnzyzvwqxurdogkfxoe"
 MAX_WORKERS = 4
+# Lehmus embeddings accept at most 512 tokens (~4 characters/token, with margin).
+MAX_EMBEDDING_CHARS = 1500
 
 # RAGAS / pandas may emit slightly different column names across versions.
 METRIC_ALIASES: dict[str, tuple[str, ...]] = {
@@ -198,15 +200,23 @@ def join_eval_rows(
     return ready, skipped
 
 
+def clip_for_embeddings(text: str, max_chars: int = MAX_EMBEDDING_CHARS) -> str:
+    """Keep embedding inputs under the Lehmus 512-token limit."""
+    stripped = text.strip()
+    if len(stripped) <= max_chars:
+        return stripped
+    return stripped[:max_chars].rstrip() + "…"
+
+
 def build_dataset(rows: list[dict[str, Any]], ragas: dict[str, Any]) -> Any:
     sample_cls = ragas["SingleTurnSample"]
     dataset_cls = ragas["EvaluationDataset"]
     samples = [
         sample_cls(
-            user_input=row["question"],
-            response=row["answer"],
-            retrieved_contexts=row["contexts"],
-            reference=row["reference_answer"],
+            user_input=clip_for_embeddings(row["question"], 512),
+            response=clip_for_embeddings(row["answer"]),
+            retrieved_contexts=[clip_for_embeddings(chunk) for chunk in row["contexts"]],
+            reference=clip_for_embeddings(row["reference_answer"]),
         )
         for row in rows
     ]
@@ -389,22 +399,96 @@ def parse_args() -> argparse.Namespace:
         default="",
         help="Lehmus chat model id (overrides LEHMUS_MODEL).",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Re-run the judge even if results/ragas_results.csv already exists.",
+    )
     return parser.parse_args()
+
+
+def _write_outputs(
+    args: argparse.Namespace,
+    scored: pd.DataFrame,
+    rows: list[dict[str, Any]],
+    skipped: list[dict[str, str]],
+) -> None:
+    if "question_type" not in scored.columns or scored["question_type"].isna().all():
+        scored = scored.copy()
+        type_by_question = {row["question"]: row["question_type"] for row in rows}
+        scored["question_type"] = scored["question"].map(type_by_question)
+    in_mask = scored["question_type"].ne(OUT_OF_DOMAIN)
+    ood_mask = scored["question_type"].eq(OUT_OF_DOMAIN)
+    overall = mean_metrics(scored)
+    in_domain = mean_metrics(scored.loc[in_mask])
+    out_of_domain = mean_metrics(scored.loc[ood_mask])
+    by_type: dict[str, dict[str, float | None]] = {}
+    type_counts: dict[str, int] = {}
+    for question_type, group in scored.groupby("question_type", dropna=False):
+        key = str(question_type)
+        by_type[key] = mean_metrics(group)
+        type_counts[key] = int(len(group))
+
+    args.results.parent.mkdir(parents=True, exist_ok=True)
+    scored.to_csv(args.results, index=False)
+    summary = {metric: overall[metric] for metric in METRIC_COLUMNS}
+    summary["n_scored"] = int(len(scored))
+    summary["n_skipped"] = int(len(skipped))
+    summary["in_domain"] = in_domain
+    summary["out_of_domain"] = out_of_domain
+    summary["by_question_type"] = by_type
+    args.summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    write_report(
+        args.report,
+        overall,
+        in_domain,
+        out_of_domain,
+        by_type,
+        type_counts,
+        skipped,
+        n_scored=len(scored),
+    )
+    logger.info("Wrote %s", args.results)
+    logger.info("Wrote %s", args.summary)
+    logger.info("Wrote %s", args.report)
+    print("RAGAS overall")
+    for metric in METRIC_COLUMNS:
+        print(f"  {metric}: {format_score(overall[metric])}")
+    print(f"  scored: {len(scored)}")
+    print(f"  skipped: {len(skipped)}")
+    print(f"  results: {args.results}")
+    print(f"  summary: {args.summary}")
+    print(f"  report: {args.report}")
 
 
 def main() -> None:
     configure_logging()
     args = parse_args()
     settings = load_settings()
-    missing = settings.missing("lehmus_api_key", "lehmus_base_url")
-    if missing:
-        raise SystemExit("Missing required environment variables: " + ", ".join(missing))
     if not args.gold.exists():
         raise SystemExit(
             f"Gold file not found: {args.gold}. Run python -m scripts.build_gold_dataset first."
         )
     if args.max_workers < 1:
         raise SystemExit("--max-workers must be >= 1")
+
+    logger.info("Loading gold from %s and responses from %s", args.gold, args.responses)
+    rows, skipped = join_eval_rows(args.gold, args.responses)
+    logger.info("Ready to score %s questions; skipped %s", len(rows), len(skipped))
+    for row in skipped:
+        logger.warning("skip question=%r reason=%s", row["question"], row["reason"])
+    if not rows:
+        raise SystemExit("No complete rows to evaluate.")
+
+    if args.results.exists() and not args.force:
+        logger.info("Reusing cached RAGAS scores from %s (pass --force to re-run)", args.results)
+        scored = pd.read_csv(args.results)
+        _write_outputs(args, scored, rows, skipped)
+        return
+
+    missing_judge = settings.missing("lehmus_api_key", "lehmus_base_url")
+    if missing_judge:
+        raise SystemExit("Missing required environment variables: " + ", ".join(missing_judge))
 
     embedding_model = os.getenv("LEHMUS_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip() or DEFAULT_EMBEDDING_MODEL
     client = GoldClient(settings, model=args.model or settings.lehmus_model)
@@ -414,13 +498,6 @@ def main() -> None:
         client.close()
     settings = replace(settings, lehmus_model=model_id)
     logger.info("Using Lehmus chat model %s", settings.lehmus_model)
-    logger.info("Loading gold from %s and responses from %s", args.gold, args.responses)
-    rows, skipped = join_eval_rows(args.gold, args.responses)
-    logger.info("Ready to score %s questions; skipped %s", len(rows), len(skipped))
-    for row in skipped:
-        logger.warning("skip question=%r reason=%s", row["question"], row["reason"])
-    if not rows:
-        raise SystemExit("No complete rows to evaluate.")
 
     logger.info("Importing RAGAS")
     ragas = _import_ragas()
@@ -463,50 +540,7 @@ def main() -> None:
 
     raw = result.to_pandas()
     scored = normalise_results(raw, rows)
-    in_mask = scored["question_type"].ne(OUT_OF_DOMAIN)
-    ood_mask = scored["question_type"].eq(OUT_OF_DOMAIN)
-    overall = mean_metrics(scored)
-    in_domain = mean_metrics(scored.loc[in_mask])
-    out_of_domain = mean_metrics(scored.loc[ood_mask])
-    by_type: dict[str, dict[str, float | None]] = {}
-    type_counts: dict[str, int] = {}
-    for question_type, group in scored.groupby("question_type", dropna=False):
-        key = str(question_type)
-        by_type[key] = mean_metrics(group)
-        type_counts[key] = int(len(group))
-
-    args.results.parent.mkdir(parents=True, exist_ok=True)
-    scored.to_csv(args.results, index=False)
-    summary = {
-        metric: overall[metric] for metric in METRIC_COLUMNS
-    }
-    summary["n_scored"] = int(len(scored))
-    summary["n_skipped"] = int(len(skipped))
-    summary["in_domain"] = in_domain
-    summary["out_of_domain"] = out_of_domain
-    summary["by_question_type"] = by_type
-    args.summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    write_report(
-        args.report,
-        overall,
-        in_domain,
-        out_of_domain,
-        by_type,
-        type_counts,
-        skipped,
-        n_scored=len(scored),
-    )
-    logger.info("Wrote %s", args.results)
-    logger.info("Wrote %s", args.summary)
-    logger.info("Wrote %s", args.report)
-    print("RAGAS overall")
-    for metric in METRIC_COLUMNS:
-        print(f"  {metric}: {format_score(overall[metric])}")
-    print(f"  scored: {len(scored)}")
-    print(f"  skipped: {len(skipped)}")
-    print(f"  results: {args.results}")
-    print(f"  summary: {args.summary}")
-    print(f"  report: {args.report}")
+    _write_outputs(args, scored, rows, skipped)
 
 
 if __name__ == "__main__":

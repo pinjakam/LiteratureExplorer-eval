@@ -26,9 +26,7 @@ dist/
 *.egg-info/
 .eggs/
 
-# Generated evaluation outputs
-results/*.csv
-results/*.json
+# Generated evaluation outputs (scored CSV/JSON are part of the submission)
 results/*.jsonl
 
 # IDE and editor files
@@ -46,3 +44,5 @@ desktop.ini
 
 # Logs
 *.log
+
+.cursor/

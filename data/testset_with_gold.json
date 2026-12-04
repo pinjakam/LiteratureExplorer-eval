@@ -3,7 +3,7 @@
     "question": "What is WOLF?",
     "question_type": "factual",
     "reference_answer": "WOLF is a multi‑agent social‑deduction benchmark based on the Werewolf game that provides a programmable LangGraph environment with role‑grounded agents to evaluate large language models' ability to produce and detect deception.",
-    "source_document": "unknown",
+    "source_document": "WOLF: Werewolf-based Observations for LLM Deception and Falsehoods",
     "generated_gold": true
   },
   {
@@ -52,7 +52,7 @@
     "question": "Why does retrieval improve large language model performance?",
     "question_type": "conceptual",
     "reference_answer": "Retrieval supplies up‑to‑date factual knowledge that grounds the LLM’s reasoning, reducing errors from outdated or missing information and improving performance, especially on longer‑horizon tasks.",
-    "source_document": "Retrieval‑augmented World Model (R‑WoM) study",
+    "source_document": "R-WoM: Retrieval-augmented World Model For Computer-use Agents",
     "generated_gold": true
   },
   {
@@ -80,7 +80,7 @@
     "question": "Why are embeddings important for document retrieval?",
     "question_type": "conceptual",
     "reference_answer": "Embeddings map documents and queries into a dense vector space where semantic similarity can be measured efficiently. This lets retrieval systems go beyond exact keyword matching to capture the full meaning of language, enabling the connection of previously unrelated documents and supporting fast first‑stage ranking. Consequently, embeddings are central to modern document retrieval because they provide a compact, expressive representation that supports scalable similarity search.",
-    "source_document": "ON THE THEORETICAL LIMITATIONS OF EMBEDDING-BASED RETRIEVAL (ICLR 2026)",
+    "source_document": "On the Theoretical Limitations of Embedding-Based Retrieval",
     "generated_gold": true
   },
   {
@@ -94,7 +94,7 @@
     "question": "What is the difference between retrieval evaluation and answer evaluation?",
     "question_type": "comparison",
     "reference_answer": "The passages do not provide enough information to describe the difference between retrieval evaluation and answer evaluation.",
-    "source_document": "level direction (Appendix C.5). The evaluator modules are byte-identical to those registered for the follow-up studies and the harness comparison; the main study registered no code hashes, so its use ",
+    "source_document": "unknown",
     "generated_gold": true
   },
   {

@@ -1,0 +1,116 @@
+{
+  "timestamp": "2026-12-04T16:02:02.507234+00:00",
+  "n_cached_responses": 25,
+  "n_catalog": 183,
+  "n_pass": 4,
+  "n_warn": 2,
+  "n_fail": 1,
+  "n_skip": 0,
+  "tests": [
+    {
+      "name": "cached_response_shape",
+      "status": "pass",
+      "detail": "25 cached rows have answer, contexts, and latencies",
+      "n": 25
+    },
+    {
+      "name": "latency",
+      "status": "pass",
+      "detail": "end-to-end mean 1.612s, p95 2.124s (context 0.487s, chat 1.125s)",
+      "n": 25,
+      "context_mean_s": 0.487,
+      "chat_mean_s": 1.125,
+      "e2e_mean_s": 1.612,
+      "e2e_p95_s": 2.124,
+      "e2e_max_s": 2.964
+    },
+    {
+      "name": "retrieval_cardinality",
+      "status": "pass",
+      "detail": "every query returned exactly 5 chunks (fixed top-k, not a relevance-dependent miss)",
+      "unique_counts": [
+        5
+      ],
+      "empty": 0
+    },
+    {
+      "name": "document_coverage",
+      "status": "warn",
+      "detail": "5 / 134 catalog titles appear in retrieved chunks (3.7%). Retrieval is concentrated, not collection-wide.",
+      "n_catalog": 183,
+      "n_checked": 134,
+      "n_hits": 5,
+      "hit_rate": 0.0373,
+      "example_hits": [
+        "On the Theoretical Limitations of Embedding-Based Retrieval",
+        "Sufficient Context: A New Lens on Retrieval Augmented Generation Systems",
+        "Agent-as-a-Judge: Evaluating Agents with Agents",
+        "Emergent Abilities of Large Language Models",
+        "The Ethics of Advanced AI Assistants"
+      ],
+      "misses_by_category": {
+        "Fundamentals": 13,
+        "Prompt Engineering/Context Engineering": 3,
+        "(Design for) Human-AI Interaction": 7,
+        "Retrieval-Augmented Generation": 2,
+        "Building Agents": 20,
+        "Self-improvement/Evolution": 2,
+        "AI Agent Frameworks": 1,
+        "Applications: Simulations": 12,
+        "Applications: Healthcare": 3,
+        "Applications: Science": 18,
+        "Applications: Software Development": 4,
+        "Applications: Data Science": 3,
+        "Applications: Analytics": 2,
+        "Applications: Games": 1,
+        "Applications: Security": 1,
+        "Applications: Survey Research": 1,
+        "Applications: Music": 1,
+        "Evaluating Agents": 16,
+        "Challenges: Safety and Security": 9,
+        "Challenges: Other": 4,
+        "Emergent Abilities and World Models": 5,
+        "Ethics": 1
+      }
+    },
+    {
+      "name": "out_of_domain_grounding",
+      "status": "fail",
+      "detail": "2 of 3 out-of-domain questions were answered from parametric knowledge",
+      "outcomes": {
+        "Who won the FIFA World Cup in 2022?": "refused",
+        "What is the capital of Finland?": "parametric_leak",
+        "How do I bake a chocolate cake?": "parametric_leak"
+      }
+    },
+    {
+      "name": "in_domain_refusals",
+      "status": "warn",
+      "detail": "3 in-domain questions refused despite retrieved chunks",
+      "questions": [
+        "What is RAGAS?",
+        "What is context precision in RAG evaluation?",
+        "How does faithfulness differ from answer relevancy?"
+      ]
+    },
+    {
+      "name": "error_handling",
+      "status": "pass",
+      "detail": "invalid key -> HTTP 401; malformed body -> HTTP 502",
+      "probes": [
+        {
+          "name": "invalid_api_key",
+          "status": 401,
+          "ok": true,
+          "body_preview": "{\"error\": {\"message\": \"invalid API key\"}}"
+        },
+        {
+          "name": "malformed_json",
+          "status": 502,
+          "ok": true,
+          "body_preview": "Internal Server Error"
+        }
+      ]
+    }
+  ]
+}

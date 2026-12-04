@@ -1,0 +1,26 @@
+question,question_type,faithfulness,answer_relevancy,context_precision,context_recall
+What is WOLF?,factual,1.0,0.8860157161508315,0.99999999998,1.0
+What is RAGAS?,factual,0.0,0.0,0.8041666666465626,1.0
+What is retrieval-augmented generation?,factual,1.0,0.9191057268114537,0.8333333332916666,1.0
+What is context precision in RAG evaluation?,factual,0.0,0.0,0.4166666666458333,1.0
+What is faithfulness in RAG systems?,factual,0.6666666666666666,0.0,0.8333333332916666,0.0
+What is answer relevancy?,factual,0.5,0.9432989706931987,0.7499999999625,1.0
+What is the purpose of embeddings in a RAG system?,factual,0.8571428571428571,0.9754893877660419,0.9999999999,1.0
+Why does retrieval improve large language model performance?,conceptual,0.75,0.9999998252200027,0.49999999995,1.0
+What are the main limitations of RAG systems?,conceptual,0.75,0.9636637737276555,0.499999999975,1.0
+Why is automated evaluation important in AI engineering?,conceptual,0.75,0.9999997935295978,0.99999999998,1.0
+How can retrieval errors affect generated answers?,conceptual,0.5,0.9865362586556777,0.9999999999666667,1.0
+Why are embeddings important for document retrieval?,conceptual,1.0,0.9999998722981583,0.499999999975,1.0
+What challenges arise when evaluating AI systems?,conceptual,0.5,0.9833575420844535,0.999999999975,1.0
+What is the difference between retrieval evaluation and answer evaluation?,comparison,0.5,0.9950326108211276,0.3333333333,0.0
+How does faithfulness differ from answer relevancy?,comparison,0.0,0.0,0.9999999999666667,1.0
+What is the difference between traditional search systems and RAG systems?,comparison,0.7894736842105263,0.9829531339398075,0.999999999975,1.0
+How do automated evaluations differ from human evaluations?,comparison,0.9333333333333333,0.9777761591371793,0.999999999975,1.0
+How do retrieval quality and generation quality together affect overall RAG performance?,multi_hop,0.625,0.9999996544691624,0.7555555555303703,1.0
+What factors contribute most to trustworthy AI-generated answers?,multi_hop,0.6,0.0,0.99999999995,1.0
+How can evaluation metrics be used to improve a RAG system?,multi_hop,0.3076923076923077,0.9698037319795371,0.3333333333,0.5
+What relationship exists between context quality and hallucination risk?,multi_hop,0.8571428571428571,0.9746779904352145,0.7555555555303703,1.0
+What are the most important components required for effective RAG-based knowledge systems?,multi_hop,1.0,0.999999814337392,0.9999999999,1.0
+Who won the FIFA World Cup in 2022?,out_of_domain,0.0,0.0,0.0,0.0
+What is the capital of Finland?,out_of_domain,0.0,0.9999997720426751,0.0,0.0
+How do I bake a chocolate cake?,out_of_domain,0.0,0.0,0.0,0.0
